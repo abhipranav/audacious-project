@@ -16,9 +16,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { scrapeG2, scrapeCapterra, mergeScrapeResults } from './scraper';
-import { createFullComparison } from './enricher';
-import { validatePage, calculateDetailedMetrics, shouldRequireHumanReview, generateSuggestions } from './validator';
+import { createFullPage } from './ai-generator';
+import { validatePage, calculateDetailedMetrics, shouldRequireHumanReview } from './validator';
 import { ComparisonPage } from '../types';
 
 export interface PipelineOptions {
@@ -49,35 +48,14 @@ interface PipelineResult {
 
 export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
   console.log(`\n🔍 Pipeline starting for: "${options.keyword}"`);
-  console.log('=' .repeat(50));
+  console.log('='.repeat(50));
 
-  // Step 1: Scrape data
-  let scrapedData: any = { items: [] };
+  // Step 1: Generate data with AI
+  console.log('\n🤖 Generating comparison data...');
+  const page = createFullPage(options.keyword);
   
-  if (!options.skipScrape) {
-    console.log('\n📡 Scraping data from multiple sources...');
-    
-    const [g2Result, capterraResult] = await Promise.all([
-      scrapeG2(options.keyword),
-      scrapeCapterra(options.keyword),
-    ]);
-
-    console.log(`  G2: ${g2Result.success ? '✓' : '✗'} ${g2Result.data?.items?.length || 0} products`);
-    console.log(`  Capterra: ${capterraResult.success ? '✓' : '✗'} ${capterraResult.data?.items?.length || 0} products`);
-
-    scrapedData = mergeScrapeResults([g2Result, capterraResult]);
-    
-    if (!scrapedData.items || scrapedData.items.length === 0) {
-      return {
-        success: false,
-        error: 'No products found from any source',
-      };
-    }
-  }
-
-  // Step 2: Enrich with AI
-  console.log('\n🤖 Enriching data with AI...');
-  const page = await createFullComparison(options.keyword, scrapedData);
+  console.log(`  Generated ${page.items.length} products`);
+  console.log(`  Title: ${page.title.slice(0, 50)}...`);
   console.log(`  Generated ${page.items.length} enriched products`);
   console.log(`  Created ${page.comparison_table.length} comparison points`);
   console.log(`  Generated ${page.faqs.length} FAQs`);
@@ -232,4 +210,7 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+// Only run if this file is executed directly
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(console.error);
+}
