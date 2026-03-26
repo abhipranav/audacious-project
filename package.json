@@ -9,10 +9,14 @@
     "start": "next start",
     "lint": "eslint",
     "generate": "npx tsx scripts/build.ts",
+    "pipeline": "npx tsx scripts/pipeline.ts",
+    "scrape": "npx tsx scripts/pipeline.ts --keyword",
     "data": "mkdir -p data && npx tsx scripts/build.ts"
   },
   "dependencies": {
+    "cheerio": "^1.2.0",
     "next": "16.2.1",
+    "playwright": "^1.58.2",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
