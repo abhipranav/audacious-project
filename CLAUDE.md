@@ -16,4 +16,17 @@ If gstack skills aren't working, run: cd .claude/skills/gstack && ./setup
 
 This is the most audacious thing yet to be built.
 
-Status: Brainstorming phase. Run /office-hours to start.
+## Deploy Configuration (configured by /setup-deploy)
+- Platform: Vercel
+- Production URL: https://answer-engine.vercel.app (configure after first deploy)
+- Deploy workflow: Auto-deploy on push to main via Vercel Git integration
+- Deploy status command: HTTP health check
+- Merge method: squash
+- Project type: web app (Next.js static export)
+- Post-deploy health check: https://answer-engine.vercel.app
+
+### Custom deploy hooks
+- Pre-merge: npm run build
+- Deploy trigger: Automatic on push to main
+- Deploy status: Poll production URL
+- Health check: Check 200 response from homepage

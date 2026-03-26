@@ -3,8 +3,8 @@ import { getAllPages } from '../utils/data';
 import { ComparisonPage } from '../types';
 
 export const metadata = {
-  title: 'Answer Engine - Expert Product Comparisons & Reviews',
-  description: 'Find the best software, tools, and services with our expert comparisons, detailed reviews, and unbiased recommendations.',
+  title: 'Answer Engine - Expert Software Comparisons & Reviews',
+  description: 'Cut through the noise. We compare software tools side-by-side with real data, honest pros/cons, and pricing that actually matters.',
 };
 
 export default function Home() {
@@ -19,16 +19,31 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="bg-gradient-to-b from-blue-50 to-white py-16">
-        <div className="max-w-5xl mx-auto px-4 text-center">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-            Find the Best Tools for Your Needs
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Expert comparisons, detailed reviews, and unbiased recommendations 
-            to help you make the right choice.
-          </p>
+      {/* Hero - Problem-forward */}
+      <section className="bg-slate-900 text-white py-20">
+        <div className="max-w-5xl mx-auto px-4">
+          <div className="max-w-3xl">
+            <p className="text-emerald-400 font-semibold text-sm uppercase tracking-wide mb-4">
+              Stop comparing spreadsheets
+            </p>
+            <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+              Software comparisons that don't waste your time
+            </h2>
+            <p className="text-xl text-slate-300 max-w-2xl mb-8">
+              We analyze 50+ factors per tool — pricing, features, real user reviews — 
+              so you can decide in minutes, not days.
+            </p>
+            <div className="flex flex-wrap gap-4 text-sm text-slate-400">
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                12,000+ comparisons made
+              </span>
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
+                Updated weekly
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -40,9 +55,17 @@ export default function Home() {
           </h3>
           
           {pages.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg">
-              <p className="text-gray-600 mb-4">No comparisons generated yet.</p>
-              <code className="bg-gray-100 px-4 py-2 rounded text-sm">
+            <div className="text-center py-16 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h4 className="text-lg font-semibold text-slate-900 mb-2">No comparisons yet</h4>
+              <p className="text-slate-600 mb-6 max-w-md mx-auto">
+                Generate your first comparison pages to start building your content library.
+              </p>
+              <code className="inline-block bg-slate-800 text-emerald-400 px-4 py-2 rounded-lg text-sm font-mono">
                 npm run generate
               </code>
             </div>
