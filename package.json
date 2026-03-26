@@ -11,6 +11,7 @@
     "generate": "npx tsx scripts/build.ts",
     "pipeline": "npx tsx scripts/pipeline.ts",
     "scrape": "npx tsx scripts/pipeline.ts --keyword",
+    "batch": "npx tsx scripts/batch.ts",
     "data": "mkdir -p data && npx tsx scripts/build.ts"
   },
   "dependencies": {

@@ -21,7 +21,7 @@ import { createFullComparison } from './enricher';
 import { validatePage, calculateDetailedMetrics, shouldRequireHumanReview, generateSuggestions } from './validator';
 import { ComparisonPage } from '../types';
 
-interface PipelineOptions {
+export interface PipelineOptions {
   keyword: string;
   dryRun: boolean;
   skipScrape: boolean;
@@ -47,7 +47,7 @@ interface PipelineResult {
   error?: string;
 }
 
-async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
+export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
   console.log(`\n🔍 Pipeline starting for: "${options.keyword}"`);
   console.log('=' .repeat(50));
 
