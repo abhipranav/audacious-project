@@ -4,7 +4,7 @@ import { getAllSlugs } from '../utils/data';
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://yourdomain.com';
+  const baseUrl = 'https://answer-engine.vercel.app';
   const slugs = getAllSlugs();
 
   const routes: MetadataRoute.Sitemap = [
