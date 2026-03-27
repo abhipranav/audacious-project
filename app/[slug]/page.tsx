@@ -138,7 +138,13 @@ export default async function ComparisonPageComponent({ params }: PageProps) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {page.items.map((item, idx) => (
-                <ItemCard key={idx} item={item} rank={idx + 1} />
+                <ItemCard 
+                  key={idx} 
+                  item={item} 
+                  rank={idx + 1} 
+                  pageSlug={page.slug}
+                  isWinner={idx === 0}
+                />
               ))}
             </div>
           </div>

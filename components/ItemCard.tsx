@@ -1,11 +1,60 @@
+'use client';
+
 import { ComparisonItem } from '../types';
+import { generateAffiliateLink, trackAffiliateClick, getProductAffiliateStats } from '../utils/affiliate';
+import { useState } from 'react';
 
 interface ItemCardProps {
   item: ComparisonItem;
   rank: number;
+  pageSlug: string;
+  isWinner?: boolean;
 }
 
-export function ItemCard({ item, rank }: ItemCardProps) {
+export function ItemCard({ item, rank, pageSlug, isWinner }: ItemCardProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  
+  // Generate affiliate link with tracking
+  const affiliateData = generateAffiliateLink({
+    productName: item.name,
+    url: item.affiliate_link,
+    pageSlug,
+    position: 'card',
+  });
+  
+  const stats = getProductAffiliateStats(item.name);
+  
+  // Handle click with tracking
+  const handleClick = async () => {
+    if (affiliateData.isAffiliate) {
+      await trackAffiliateClick(
+        affiliateData.clickId,
+        item.name,
+        affiliateData.network,
+        pageSlug,
+        'card'
+      );
+    }
+  };
+  
+  // Determine CTA text based on rank and partnership
+  const getCtaText = () => {
+    if (isWinner) return 'Get Best Deal →';
+    if (rank === 2) return 'Try Free →';
+    if (stats.hasPartnership) return 'Check Price →';
+    return 'Learn More →';
+  };
+  
+  // Determine button style based on rank
+  const getButtonStyle = () => {
+    if (isWinner) {
+      return 'bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white shadow-lg';
+    }
+    if (rank === 2) {
+      return 'bg-blue-600 hover:bg-blue-700 text-white';
+    }
+    return 'bg-gray-100 hover:bg-gray-200 text-gray-900 border border-gray-300';
+  };
   return (
     <div className="border border-gray-200 rounded-lg p-6 bg-white shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center gap-3 mb-4">
@@ -25,8 +74,23 @@ export function ItemCard({ item, rank }: ItemCardProps) {
 
       <p className="text-gray-600 mb-4">{item.description}</p>
 
-      <div className="mb-4">
-        <span className="text-lg font-semibold text-green-600">{item.pricing}</span>
+      {/* Price with highlight for winner */}
+      <div className={`mb-4 p-3 rounded-lg ${isWinner ? 'bg-emerald-50 border border-emerald-200' : ''}`}>
+        <div className="flex items-center justify-between">
+          <span className={`text-lg font-bold ${isWinner ? 'text-emerald-700' : 'text-gray-900'}`}>
+            {item.pricing}
+          </span>
+          {isWinner && (
+            <span className="text-xs text-emerald-600 font-medium bg-emerald-100 px-2 py-1 rounded">
+              Best Value
+            </span>
+          )}
+        </div>
+        {stats.hasPartnership && stats.estimatedCommission && (
+          <p className="text-xs text-gray-500 mt-1">
+            We may earn a commission at no extra cost to you
+          </p>
+        )}
       </div>
 
       <div className="mb-4">
@@ -38,10 +102,10 @@ export function ItemCard({ item, rank }: ItemCardProps) {
         <div>
           <h4 className="font-medium text-green-700 mb-2 text-sm">Pros</h4>
           <ul className="space-y-1">
-            {item.pros.map((pro, idx) => (
+            {item.pros.slice(0, 3).map((pro, idx) => (
               <li key={idx} className="text-sm text-gray-600 flex items-start gap-2">
-                <span className="text-green-500 mt-0.5">+</span>
-                {pro}
+                <span className="text-green-500 mt-0.5 flex-shrink-0">✓</span>
+                <span className="line-clamp-2">{pro}</span>
               </li>
             ))}
           </ul>
@@ -49,22 +113,36 @@ export function ItemCard({ item, rank }: ItemCardProps) {
         <div>
           <h4 className="font-medium text-red-700 mb-2 text-sm">Cons</h4>
           <ul className="space-y-1">
-            {item.cons.map((con, idx) => (
+            {item.cons.slice(0, 2).map((con, idx) => (
               <li key={idx} className="text-sm text-gray-600 flex items-start gap-2">
-                <span className="text-red-500 mt-0.5">−</span>
-                {con}
+                <span className="text-red-400 mt-0.5 flex-shrink-0">−</span>
+                <span className="line-clamp-2">{con}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
 
-      {item.affiliate_link && (
+      {/* Primary CTA */}
+      <a
+        href={affiliateData.url}
+        onClick={handleClick}
+        className={`block w-full text-center py-3.5 rounded-lg font-semibold transition-all ${getButtonStyle()} ${
+          isHovered ? 'transform scale-[1.02]' : ''
+        }`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {getCtaText()}
+      </a>
+      
+      {/* Secondary CTA for winner */}
+      {isWinner && (
         <a
-          href={item.affiliate_link}
-          className="block w-full text-center bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+          href={`#compare-${item.name.toLowerCase().replace(/\s+/g, '-')}`}
+          className="block w-full text-center mt-2 py-2 text-sm text-gray-600 hover:text-gray-900"
         >
-          Visit Site →
+          Read full review ↓
         </a>
       )}
     </div>
