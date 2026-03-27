@@ -27,16 +27,44 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const canonicalUrl = `https://answer-engine.vercel.app/${slug}`;
+
   return {
     title: page.title,
     description: page.meta_description,
     keywords: page.related_keywords.join(', '),
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: page.title,
       description: page.meta_description,
       type: 'article',
+      url: canonicalUrl,
+      siteName: 'Answer Engine',
       publishedTime: page.last_updated,
       modifiedTime: page.last_updated,
+      locale: 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: page.title,
+      description: page.meta_description,
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+    other: {
+      'apple-mobile-web-app-capable': 'yes',
+      'apple-mobile-web-app-status-bar-style': 'default',
     },
   };
 }
