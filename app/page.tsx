@@ -1,23 +1,24 @@
-import { getAllPages } from '../utils/data';
-import { HomeClient } from './HomeClient';
+import { getLatestComparisons, getTrendingComparisons, getCategories } from '../utils/supabase';
+import { SparkHomeClient } from './SparkHomeClient';
+import { AffiliateDisclosure } from '../components/AffiliateDisclosure';
 
 export const metadata = {
-  title: 'Answer Engine - Expert Software Comparisons & Reviews',
-  description: 'Cut through the noise. We compare software tools side-by-side with real data, honest pros/cons, and pricing that actually matters.',
-  keywords: 'software comparison, CRM, project management, email marketing, accounting, cloud storage',
+  title: 'SparkCompare - Best Products Under $X (2026 Tested)',
+  description: 'We test and compare the best products under every budget. Find the best wireless earbuds, smart home devices, and kitchen gadgets with real reviews and deals.',
+  keywords: 'best products 2026, product reviews, amazon deals, comparison shopping',
   openGraph: {
-    title: 'Answer Engine - Expert Software Comparisons',
-    description: 'Compare software tools side-by-side with real data and honest reviews.',
+    title: 'SparkCompare - Best Products Under $X (2026)',
+    description: 'Expert product comparisons with real testing and honest reviews. Find the best deals on Amazon.',
     type: 'website',
-    url: 'https://answer-engine.vercel.app',
+    url: 'https://sparkcompare.com',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Answer Engine - Software Comparisons',
-    description: 'Compare software tools side-by-side with real data.',
+    title: 'SparkCompare - Product Comparisons',
+    description: 'Find the best products under any budget with our expert comparisons.',
   },
   alternates: {
-    canonical: 'https://answer-engine.vercel.app',
+    canonical: 'https://sparkcompare.com',
   },
   robots: {
     index: true,
@@ -32,7 +33,21 @@ export const metadata = {
   },
 };
 
-export default function Home() {
-  const pages = getAllPages();
-  return <HomeClient pages={pages} />;
+export default async function Home() {
+  const [latest, trending, categories] = await Promise.all([
+    getLatestComparisons(6),
+    getTrendingComparisons(6),
+    getCategories(),
+  ]);
+  
+  return (
+    <>
+      <AffiliateDisclosure />
+      <SparkHomeClient 
+        latest={latest} 
+        trending={trending} 
+        categories={categories}
+      />
+    </>
+  );
 }

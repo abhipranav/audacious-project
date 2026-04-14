@@ -7,19 +7,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "generate": "npx tsx scripts/build.ts",
-    "pipeline": "npx tsx scripts/pipeline.ts",
-    "scrape": "npx tsx scripts/pipeline.ts --keyword",
-    "batch": "npx tsx scripts/batch.ts",
-    "data": "mkdir -p data && npx tsx scripts/build.ts"
+    "lint": "eslint"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.103.0",
+    "@upstash/redis": "^1.37.0",
     "cheerio": "^1.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.8.0",
     "next": "16.2.1",
     "playwright": "^1.58.2",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

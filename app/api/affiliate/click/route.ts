@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { recordClick } from '../../../../utils/analytics';
+import { getSupabaseClient } from '../../../../utils/supabase';
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
@@ -14,23 +14,40 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Get IP from headers (NextRequest doesn't have .ip property directly)
+    // Get IP from headers
     const ip = request.headers.get('x-forwarded-for') || 
                request.headers.get('x-real-ip') || 
                'unknown';
 
-    // Record the click
-    await recordClick({
-      clickId,
-      productName,
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: 'Database not configured' },
+        { status: 500 }
+      );
+    }
+
+    // Record the click in Supabase
+    const { error } = await supabase.from('clicks').insert({
+      id: clickId,
+      product_name: productName,
       network: network || 'none',
-      pageSlug: pageSlug || 'unknown',
+      page_slug: pageSlug || 'unknown',
       position: position || 'unknown',
       timestamp: new Date().toISOString(),
-      userAgent: userAgent || 'unknown',
+      user_agent: userAgent || 'unknown',
       referrer: referrer || '',
-      ip,
+      ip_address: ip,
+      clicked_at: new Date().toISOString(),
     });
+
+    if (error) {
+      console.error('Supabase insert error:', error);
+      return NextResponse.json(
+        { error: 'Failed to record click' },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {
