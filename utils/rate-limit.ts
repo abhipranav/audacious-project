@@ -44,7 +44,7 @@ export class RateLimiter {
       
       if (currentCount >= config.maxRequests) {
         // Get the oldest request to calculate reset time
-        const oldest = await this.redis.zrange(key, 0, 0, { withScores: true });
+        const oldest = await this.redis.zrange(key, 0, 0, { withScores: true }) as { score: string }[];
         const resetTime = oldest.length > 0 ? parseInt(oldest[0].score) + config.windowMs : now + config.windowMs;
         
         return { 
