@@ -1,11 +1,22 @@
 import { MetadataRoute } from 'next';
-import { getAllSlugs } from '../utils/data';
+import { getSupabaseClient } from '../utils/supabase';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://yourdomain.com';
-  const slugs = getAllSlugs();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://sparkcompare.com';
+  const client = getSupabaseClient();
+  
+  let slugs: string[] = [];
+  
+  if (client) {
+    const { data } = await client
+      .from('comparisons')
+      .select('slug')
+      .eq('status', 'published');
+    
+    slugs = data?.map(c => c.slug) || [];
+  }
 
   const routes: MetadataRoute.Sitemap = [
     {
@@ -14,11 +25,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 1,
     },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/disclosure`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.3,
+    },
   ];
 
   slugs.forEach((slug: string) => {
     routes.push({
-      url: `${baseUrl}/${slug}`,
+      url: `${baseUrl}/compare/${slug}`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
