@@ -1,8 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseClient } from '../../../../utils/supabase';
+import { rateLimiter } from '../../../../utils/rate-limit';
+
+// Stricter rate limit for click tracking (10 per minute per IP)
+const CLICK_RATE_LIMIT = {
+  windowMs: 60 * 1000, // 1 minute
+  maxRequests: 10,
+};
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    // Get IP for rate limiting
+    const ip = request.headers.get('x-forwarded-for') || 
+               request.headers.get('x-real-ip') || 
+               'unknown';
+
+    // Check rate limit
+    const rateLimitResult = await rateLimiter.isAllowed(`click:${ip}`, CLICK_RATE_LIMIT);
+    
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Rate limit exceeded. Please try again later.' },
+        { 
+          status: 429,
+          headers: {
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Reset': rateLimitResult.resetTime.toString(),
+          }
+        }
+      );
+    }
+
     const body = await request.json();
     const { clickId, productName, network, pageSlug, position, userAgent, referrer } = body;
 
@@ -13,11 +41,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         { status: 400 }
       );
     }
-
-    // Get IP from headers
-    const ip = request.headers.get('x-forwarded-for') || 
-               request.headers.get('x-real-ip') || 
-               'unknown';
 
     const supabase = getSupabaseClient();
     if (!supabase) {
