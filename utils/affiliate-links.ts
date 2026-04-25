@@ -19,8 +19,19 @@ const SHAREASALE_MERCHANTS: Record<string, string> = {
 };
 
 // Generate unique click ID
-function generateClickId(): string {
-  return `clk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+export function generateClickId(): string {
+  return `click_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+}
+
+// Check if URL is an Amazon product URL
+export function isAmazonProductUrl(url: string): boolean {
+  return /amazon\.(com|ca|co\.uk|de|fr|it|es|co\.jp|com\.br|com\.mx|in|com\.au)/i.test(url);
+}
+
+// Extract ASIN from Amazon product URL
+export function extractAsinFromUrl(url: string): string | null {
+  const match = url.match(/(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+  return match ? match[1] : null;
 }
 
 /**
