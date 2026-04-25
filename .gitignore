@@ -51,3 +51,6 @@ data/analytics/*.jsonl
 
 # gstack
 .gstack/
+
+# claude skills (large binaries)
+.claude/
